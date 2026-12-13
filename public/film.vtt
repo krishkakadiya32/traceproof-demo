@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+[Instrumental music] An illustrated production line.
+Which plan works best? All figures are illustrative.
+
+00:00:05.000 --> 00:00:12.000
+Set a goal. Add limits. TRACEPROOF finds the best
+plan that fits, then checks the result.
+
+00:00:12.000 --> 00:00:20.000
+A US workshop has 60 cutting hours and 35 finishing
+hours. It must make at least five large shelves.
+
+00:00:20.000 --> 00:00:28.000
+21 small and 6 large shelves yield $558.75 in modeled
+weekly contribution, using 60 cutting and 33 finishing hours.
+
+00:00:28.000 --> 00:00:37.000
+At 64 cutting hours the total reaches $596.25.
+Extra cutting time alone adds no value once finishing is full.
+
+00:00:37.000 --> 00:00:44.000
+A UK dispatch team must send 35 cases.
+Minimise packing cost, then handling hours.
+
+00:00:44.000 --> 00:00:48.000
+Four standard and nine large crates cost £218.75
+and require 30 handling hours.
+
+00:00:48.000 --> 00:00:52.000
+One standard and eleven large crates cost the same.
+This mix takes 25 handling hours.
+
+00:00:52.000 --> 00:01:00.000
+The checker matches the inputs, confirms the limits
+and rules out a better plan under those assumptions.
+
+00:01:00.000 --> 00:01:09.000
+In the guided demo, change cutting time from 60 to 64 hours.
+Weekly contribution changes from $558.75 to $596.25.
+
+00:01:09.000 --> 00:01:17.000
+Run the proof check again. A copy with a changed
+total is rejected. The original remains unchanged.
+
+00:01:17.000 --> 00:01:24.000
+Bring a reviewer to a private pilot.
+Keep real business figures out of the demonstration.
+
+00:01:24.000 --> 00:01:30.000
+Beyond Predictions. Proven Decisions.
+Explore the guided demo. [Music ends]

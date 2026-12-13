@@ -1,0 +1,13 @@
+{
+  "name": "traceproof-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRACEPROOF cinematic US and UK guided demonstrations",
+  "engines": { "node": ">=24.19.0 <25" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node --max-old-space-size=160 server.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  }
+}
