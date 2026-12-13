@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: traceproof-demo
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm test
+    startCommand: node --max-old-space-size=160 server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: DEMO_BIND
+        value: "0.0.0.0"

@@ -1,0 +1,57 @@
+{
+  "id": "uk-packing",
+  "title": "Packing | Weekly dispatch",
+  "mode": "lexicographic",
+  "goal": "minimize",
+  "currency": "£",
+  "secondaryGoal": "minimize",
+  "isSampleData": true,
+  "dataOrigin": "sample",
+  "variables": [
+    {
+      "id": "x1",
+      "name": "Standard crates",
+      "unit": "crates",
+      "min": 0,
+      "max": 16,
+      "coeff": 12.5,
+      "secondaryCoeff": 3
+    },
+    {
+      "id": "x2",
+      "name": "Large crates",
+      "unit": "crates",
+      "min": 0,
+      "max": 14,
+      "coeff": 18.75,
+      "secondaryCoeff": 2
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "name": "Dispatch requirement",
+      "unit": "cases",
+      "operator": ">=",
+      "coeffs": {
+        "x1": 2,
+        "x2": 3
+      },
+      "limit": 35
+    },
+    {
+      "id": "c2",
+      "name": "Handling time",
+      "unit": "hours",
+      "operator": "<=",
+      "coeffs": {
+        "x1": 3,
+        "x2": 2
+      },
+      "limit": 38
+    }
+  ],
+  "objectiveLabel": "Weekly packing cost",
+  "secondaryLabel": "Handling time",
+  "secondaryUnit": "hours"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "us-workshop",
+  "title": "Workshop | Weekly product mix",
+  "mode": "integer",
+  "goal": "maximize",
+  "currency": "$",
+  "secondaryGoal": "minimize",
+  "isSampleData": true,
+  "dataOrigin": "sample",
+  "variables": [
+    {
+      "id": "x1",
+      "name": "Small shelves",
+      "unit": "units",
+      "min": 0,
+      "max": 24,
+      "coeff": 18.75,
+      "secondaryCoeff": 0
+    },
+    {
+      "id": "x2",
+      "name": "Large shelves",
+      "unit": "units",
+      "min": 0,
+      "max": 18,
+      "coeff": 27.5,
+      "secondaryCoeff": 0
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "name": "Cutting",
+      "unit": "hours",
+      "operator": "<=",
+      "coeffs": {
+        "x1": 2,
+        "x2": 3
+      },
+      "limit": 60
+    },
+    {
+      "id": "c2",
+      "name": "Finishing",
+      "unit": "hours",
+      "operator": "<=",
+      "coeffs": {
+        "x1": 1,
+        "x2": 2
+      },
+      "limit": 35
+    },
+    {
+      "id": "c3",
+      "name": "Large orders",
+      "unit": "units",
+      "operator": ">=",
+      "coeffs": {
+        "x1": 0,
+        "x2": 1
+      },
+      "limit": 5
+    }
+  ],
+  "objectiveLabel": "Weekly contribution"
+}

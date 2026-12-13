@@ -1,0 +1,6 @@
+# Keep verified module and media bytes unchanged on all systems.
+* -text whitespace=cr-at-eol
+*.webp binary
+*.mp4 binary
+*.woff2 binary
+*.pdf binary

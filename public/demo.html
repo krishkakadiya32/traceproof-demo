@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta
+      name="description"
+      content="Try a verified weekly plan for a US workshop or a UK dispatch team. All figures are illustrative."
+    />
+    <title>TRACEPROOF · Guided demonstration</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <a href="/" class="brand" aria-label="TRACEPROOF home"
+        ><img src="/favicon.svg" width="35" height="32" alt="" /><span>TRACEPROOF</span></a
+      >
+      <nav aria-label="Demonstration">
+        <a href="/brochure-US.pdf" id="brochure" download>Brochure <span aria-hidden="true">↓</span></a>
+        <button data-action="film" class="watch">Watch film</button>
+        <a class="invite" href="#pilot">Private pilot <span aria-hidden="true">↗</span></a>
+        <button id="motion" aria-label="Pause scene" title="Pause scene"></button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="home" aria-label="Choose a business case">
+        <div class="stage" aria-hidden="true">
+          <div class="mesh"></div>
+          <img class="still" alt="" /><canvas id="scene"></canvas>
+        </div>
+        <div class="hero">
+          <p class="eyebrow"><i></i> Interactive demo <b>/</b> Illustrative data</p>
+          <h1>Which plan<br /><em>works best?</em></h1>
+          <p class="lede">
+            Pick a business example and change one limit. TRACEPROOF finds the best plan that fits and gives
+            you a proof you can check.
+          </p>
+          <div class="actions">
+            <a id="start" class="primary" href="#us/plan"
+              >Start guided demo <span aria-hidden="true">→</span></a
+            >
+            <button class="play" data-action="film">
+              <span class="circle" aria-hidden="true">▶</span> Watch film <small>1:30</small>
+            </button>
+          </div>
+        </div>
+        <div class="chooser" role="group" aria-label="Choose a guided example">
+          <button aria-pressed="true" data-market="us">
+            <small>01 <b>/</b> USA</small><strong>Manufacturing</strong><span>Choose a product mix</span>
+          </button>
+          <button aria-pressed="false" data-market="uk">
+            <small>02 <b>/</b> UK</small><strong>Distribution</strong><span>Plan a dispatch</span>
+          </button>
+        </div>
+        <div class="caption">
+          <span class="cross" aria-hidden="true">+</span>
+          <span id="caseHint" aria-live="polite">Workshop line</span> <b>/</b> 3D illustration
+        </div>
+      </section>
+      <div id="page" hidden></div>
+    </main>
+    <dialog id="theatre" aria-labelledby="filmTitle">
+      <div class="dialoghead">
+        <h2 id="filmTitle">TRACEPROOF <small>/ Product film</small></h2>
+        <form method="dialog"><button aria-label="Close film" class="close">×</button></form>
+      </div>
+      <video
+        aria-label="A 90-second product demonstration with music and on-screen explanations"
+        controls
+        playsinline
+        preload="none"
+        src="/TRACEPROOF.mp4"
+      >
+        <track kind="captions" src="/film.vtt" srclang="en" label="English · visual transcript" />
+      </video>
+      <div class="dialogfoot">
+        <a href="/TRACEPROOF.mp4" download>Save film ↓</a
+        ><button data-action="transcript">Read transcript</button
+        ><a href="#us/plan" id="afterfilm">Try this demo →</a>
+      </div>
+    </dialog>
+    <dialog id="notes" aria-labelledby="noteTitle">
+      <div class="dialoghead">
+        <h2 id="noteTitle">Case details</h2>
+        <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      </div>
+      <div id="noteBody"></div>
+    </dialog>
+    <noscript
+      >This guided demonstration needs JavaScript. Read the <a href="/brochure-US.pdf">US brochure</a> or the
+      <a href="/brochure-UK.pdf">UK brochure</a>.</noscript
+    >
+  </body>
+</html>
