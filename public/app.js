@@ -548,7 +548,7 @@ function pilot() {
           info().currency +
           ' · ' +
           ticks.size +
-          ' of 4 preparations complete</p><ol><li>Compare one week with your current method.</li><li>Ask a second person to check the inputs and proof.</li><li>Stop on any unexplained difference or missing rule.</li></ol><p>Keep this brief for your pilot lead. Agree access and scope privately before sharing figures.</p>';
+          ' of 4 preparations complete</p><ol><li>Compare one week with your current method.</li><li>Ask a second person to check the inputs and proof.</li><li>Stop on any unexplained difference or missing rule.</li></ol><p>Keep this brief for your pilot lead. Agree access and scope privately before sharing figures.</p><a class="enquire" target="_blank" rel="noopener" href="/professional#pilot">Request Private Pilot ↗</a>';
   page.innerHTML =
     '<div class="route"><div class="strip"><a class="back" href="#home">← Back to demo</a><span>Private pilot &nbsp; / &nbsp; 0' +
     (step + 1) +

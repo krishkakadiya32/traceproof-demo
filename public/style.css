@@ -1566,3 +1566,58 @@ button:disabled {
     animation: none !important;
   }
 }
+.mast .create,
+.mast .create:hover {
+  color: #ff9b72;
+  font-weight: 600;
+}
+.mast .create span {
+  margin: 0;
+}
+#answer .enquire {
+  display: inline-block;
+  margin: 10px 0;
+  color: #97340c;
+  font-weight: 620;
+}
+@media (max-width: 950px) {
+  .mast .create span {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .mast nav {
+    gap: 10px;
+  }
+  .mast .brand span,
+  .mast .watch {
+    display: none;
+  }
+  .mast nav a {
+    font-size: 12px;
+  }
+  .mast nav .invite {
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .mast nav {
+    gap: 7px;
+  }
+  .mast nav a {
+    font-size: 11px;
+  }
+  .mast #motion {
+    width: 29px;
+    height: 32px;
+  }
+  .mast .brand img {
+    width: 23px;
+  }
+  .mast {
+    padding: 0 9px;
+  }
+}
+.skip:not(:focus) {
+  clip-path: inset(100%);
+}

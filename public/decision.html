@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101216" />
+    <title>Create Your Own Decision · TRACEPROOF</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/business.css" />
+    <link rel="stylesheet" href="/reports.css" />
+    <script type="module" src="/decision.js"></script>
+  </head>
+  <body class="decision">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="b-mast">
+      <div class="wrap">
+        <a href="/" class="brand" aria-label="TRACEPROOF home"
+          ><img src="/favicon.svg" width="30" height="27" alt="" /><span>TRACEPROOF</span></a
+        >
+        <nav aria-label="Main">
+          <a href="/demo">Guided demo</a><a href="/decision">Workspace</a
+          ><a href="/professional">Professional</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div class="wrap">
+          <div>
+            <div class="kicker">Decision studio &nbsp; / &nbsp; USA + UK</div>
+            <h1>Create Your Own<br />Decision<span>.</span></h1>
+            <p>
+              Find the best mix for one planning period. Work in whole units, with your own prices and limits.
+            </p>
+          </div>
+          <div class="meter" aria-live="polite">
+            <div class="kicker">Free trial <button type="button" id="refresh" hidden>Refresh ↻</button></div>
+            <strong id="balance">Five calculations</strong>
+            <div id="segments" aria-hidden="true"></div>
+            <small id="terms">One allowance per invited customer. No daily reset.</small>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div id="access">
+          <form id="unlock" autocomplete="off">
+            <label for="invite">Trial invitation</label>
+            <input
+              id="invite"
+              required
+              type="password"
+              maxlength="64"
+              autocomplete="off"
+              placeholder="Enter your access code"
+            />
+            <button class="dark" disabled>Unlock trial →</button>
+          </form>
+          <div id="access-note" role="status">Checking trial availability…</div>
+          <a href="/professional#sales" target="_blank" rel="noopener">Contact Sales ↗</a>
+        </div>
+        <details id="reopen" hidden>
+          <summary>Reopen a verified plan</summary>
+          <p>
+            Choose the replay bundle from Advanced Technical Downloads. Its original inputs and proof go to
+            the checker. This is free, even after all five calculations.
+          </p>
+          <label>Replay bundle · JSON<input type="file" id="import" accept=".json,application/json" /></label>
+          <div role="status" id="import-status"></div>
+        </details>
+        <div id="finished" hidden>
+          <div class="kicker">Your trial is complete</div>
+          <h2>Continue with TRACEPROOF Professional.</h2>
+          <p>Keep reviewing your plans, downloading reports and checking proofs in this tab.</p>
+          <div class="buttons">
+            <a class="orange" href="/professional" target="_blank" rel="noopener">TRACEPROOF Professional ↗</a
+            ><a href="/professional#sales" target="_blank" rel="noopener">Contact Sales ↗</a
+            ><a href="/professional#pilot" target="_blank" rel="noopener">Request Private Pilot ↗</a>
+          </div>
+        </div>
+        <div class="studio">
+          <form id="model" autocomplete="off">
+            <fieldset id="editor">
+              <div class="step">
+                <div class="over">01</div>
+                <h2>Set your goal</h2>
+              </div>
+              <div class="row two">
+                <label
+                  >Business objective<select id="goal">
+                    <option value="profit">Maximize profit</option>
+                    <option value="cost">Minimize cost</option>
+                  </select></label
+                ><label
+                  >Currency<select id="currency">
+                    <option value="USD">USD · United States</option>
+                    <option value="GBP">GBP · United Kingdom</option>
+                  </select></label
+                >
+              </div>
+              <p class="hint" id="explain"></p>
+              <div class="step">
+                <div class="over">02</div>
+                <h2>Products &amp; services</h2>
+              </div>
+              <p class="hint">
+                Enter unit prices, variable costs and whole quantities. Each item can have a different
+                production limit.
+              </p>
+              <div id="items"></div>
+              <button type="button" id="add-item" class="add">＋ Add item</button>
+              <div class="step">
+                <div class="over">03</div>
+                <h2>Budget &amp; capacity</h2>
+              </div>
+              <div class="row two">
+                <label
+                  >Minimum total units<input
+                    id="minimum"
+                    type="number"
+                    required
+                    value="0"
+                    min="0"
+                    max="2000"
+                    step="1" /></label
+                ><label
+                  >Budget <span class="ccy">USD</span> · optional<input
+                    id="budget"
+                    type="number"
+                    min="0"
+                    max="99999999"
+                    step="0.01"
+                    placeholder="No limit"
+                /></label>
+              </div>
+              <p class="hint">
+                The budget covers total variable costs. Add limits for labour, equipment or materials and
+                enter usage per item.
+              </p>
+              <div id="resources"></div>
+              <button type="button" id="add-resource" class="add">＋ Add resource</button>
+            </fieldset>
+            <div id="run-area">
+              <p class="privacy">
+                Use non-confidential figures and short labels. Inputs go to the solver for calculation and
+                proof checks. Plans stay in this tab only. The server retains your invitation fingerprint and
+                usage count. Downloads contain your figures.
+                <a href="/professional#privacy-notice" target="_blank" rel="noopener">Privacy notice ↗</a>
+              </p>
+              <button class="orange" id="solve" disabled>Calculate decision →</button>
+              <p class="hint">
+                Each verified optimum uses one calculation. Unsuccessful plans, proof checks and exports are
+                free.
+              </p>
+            </div>
+            <div id="message" role="status"></div>
+          </form>
+          <aside>
+            <div id="results" aria-live="polite" tabindex="-1"></div>
+            <a hidden id="next-options" href="#finished"
+              >Trial complete · See Professional and sales options ↑</a
+            >
+            <div class="more">
+              <a href="/demo" target="_blank" rel="noopener">Explore free examples ↗</a
+              ><a href="/professional#pilot" target="_blank" rel="noopener">Request Private Pilot ↗</a>
+            </div>
+            <button id="clear" type="button">Clear this workspace</button>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

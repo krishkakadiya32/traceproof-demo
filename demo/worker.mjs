@@ -1,3 +1,4 @@
+import { calculateCustom } from './custom.mjs';
 import { parentPort } from 'node:worker_threads';
 import { createHash } from 'node:crypto';
 import { plan, replay } from './model.mjs';
@@ -6,6 +7,7 @@ import { validate } from './request.mjs';
 // Only verified, server-generated samples enter this cache. Its key space is 25 + 19.
 const results = new Map();
 function calculate({ task, ...input }) {
+  if (task === 'custom' || task === 'custom-check') return calculateCustom({ task, ...input });
   const { market, limit, receipt, variant } = validate(task, input);
   const key = market + '/' + limit;
   let data = results.get(key);

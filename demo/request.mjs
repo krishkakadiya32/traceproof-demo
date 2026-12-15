@@ -25,24 +25,28 @@ export function validate(task, input) {
   return { task, market, limit, receipt, variant };
 }
 
-export async function readSelection(req, task) {
+export async function readJson(req, cap) {
   const type = req.headers['content-type'] || '';
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type) || req.headers['content-encoding'])
     throw error(415, 'This demo accepts only JSON selections.');
   const tooLarge = () => error(413, 'This demo accepts a small selection only.');
-  if (Number(req.headers['content-length']) > 256) throw tooLarge();
+  if (Number(req.headers['content-length']) > cap) throw tooLarge();
   let length = 0;
   const chunks = [];
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     length += chunk.length;
-    if (length > 256) throw tooLarge();
+    if (length > cap) throw tooLarge();
     chunks.push(chunk);
   }
   let parsed;
   try {
     parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
   } catch {
-    throw invalid();
+    throw error(400, 'Please check the request format.');
   }
-  return validate(task, parsed);
+  return parsed;
+}
+
+export async function readSelection(req, task) {
+  return validate(task, await readJson(req, 256));
 }

@@ -1,3 +1,6 @@
+import { configuredLedger } from './demo/ledger.mjs';
+import { trial } from './demo/trial.mjs';
+import { enquiries } from './demo/enquiry.mjs';
 import http from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +35,21 @@ export function budget(clock = () => performance.now()) {
   };
 }
 
-export function createService() {
+export function createService({
+  env = process.env,
+  ledger = configuredLedger(env),
+  contact = enquiries(env),
+} = {}) {
+  const limits = new Map();
+  function admit(key, max, windowMs) {
+    const now = Date.now();
+    for (const [id, row] of limits) if (row.until <= now) limits.delete(id);
+    if (!limits.has(key)) {
+      if (limits.size >= 512) return false;
+      limits.set(key, { count: 0, until: now + windowMs });
+    }
+    return ++limits.get(key).count <= max;
+  }
   const assets = catalog(),
     pool = calculator(),
     allow = budget();
@@ -55,15 +72,40 @@ export function createService() {
       try {
         const path = req.url.split('?')[0];
         if (req.method === 'GET' || req.method === 'HEAD') {
+          if (path === '/availability')
+            return reply(res, 200, { trial: Boolean(ledger), contact: contact.publicInfo });
           if (path === '/health') return reply(res, 200, { status: 'ok' });
           const asset = assets.get(path);
           if (asset) return await serve(req, res, asset);
         }
-        if (req.method !== 'POST' || (req.url !== '/plan' && req.url !== '/replay'))
+        const custom = ['/trial/status', '/trial/solve', '/trial/check'].includes(req.url);
+        const enquiry = ['/enquiry', '/enquiry/start'].includes(req.url);
+        if (req.method !== 'POST' || !(custom || enquiry || req.url === '/plan' || req.url === '/replay'))
           throw error(404, 'Page unavailable.');
         if (!allow()) throw error(429, 'Please pause for a moment, then try again.');
         const controller = new AbortController();
         res.once('close', () => controller.abort());
+        if (custom || enquiry) {
+          if (
+            req.headers['sec-fetch-site'] &&
+            !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])
+          )
+            throw error(403, 'Open this form on TRACEPROOF.');
+          const ip = req.socket.remoteAddress;
+          if (
+            !admit(
+              (enquiry ? req.url : 'trial') + ip,
+              enquiry ? (req.url === '/enquiry' ? 5 : 15) : 60,
+              60000
+            )
+          )
+            throw error(429, 'Too many requests. Wait a minute before trying again.');
+          return reply(
+            res,
+            200,
+            custom ? await trial(req, ledger, pool, controller.signal) : await contact.handle(req)
+          );
+        }
         const input = await readSelection(req, req.url.slice(1));
         const result = await pool.run(input, controller.signal);
         reply(res, 200, result);
@@ -78,7 +120,10 @@ export function createService() {
   server.maxConnections = 96;
   server.maxRequestsPerSocket = 100;
   server.setTimeout(30000);
-  server.once('close', () => void pool.close());
+  server.once('close', () => {
+    ledger?.close?.();
+    void pool.close();
+  });
   return server;
 }
 

@@ -139,6 +139,7 @@ function compose(doc, fonts, report, title) {
   }
   return {
     footer,
+    measure,
     preview: { title, commands, w, h },
     left,
     right,
@@ -340,8 +341,8 @@ export async function publication(report) {
     pages.push(page.preview);
   }
   if (report.pilot) add('Pilot preparation', pilotPage);
-  add('Executive summary', executive);
-  add('Inputs & proof', evidence);
+  add('Executive summary', report.custom ? customSummary : executive);
+  add('Inputs & proof', report.custom ? customEvidence : evidence);
   return { pages, bytes: await doc.save() };
 }
 
@@ -359,4 +360,107 @@ export function preview({ w, h, commands, title }) {
     sheet.append(el);
   }
   return sheet;
+}
+
+// The business edition can hold four items and five rules. Fit each value to
+// its own column, including long customer labels and signed currency amounts.
+function customTable(p, top, head, rows, fractions) {
+  const { left, width, rect, text, end, measure } = p;
+  [head, ...rows].forEach((row, i) => {
+    const y = top + i * 27;
+    rect(left, y, width, 27, i === 0 ? ink : i % 2 ? mist : white);
+    let x = left;
+    row.forEach((value, j) => {
+      const span = width * fractions[j],
+        face = !i || !j ? 'bold' : 'body';
+      const size = Math.min(i ? 10.5 : 9, (span - 12) / measure(value, 1, face));
+      (j ? end : text)(value, j ? x + span - 6 : x + 6, y + 17, size, face, i ? ink : white);
+      x += span;
+    });
+    rect(left, y + 26.5, width, 0.5, rule);
+  });
+}
+function customSummary(p, r) {
+  const { mast, label, text, paragraph, left: L, width: W, h, bar, end, right: R, rect, measure } = p;
+  mast(
+    r.profit ? 'Profit plan' : 'Cost plan',
+    r.selection + '    /    Your business data    /    One period'
+  );
+  label('Executive summary', 193);
+  const amount = r.money(r.amount);
+  text(amount, L, 234, Math.min(33, 211 / measure(amount, 1, 'bold')), 'bold');
+  text(r.info.metric + ' (' + r.info.currency + ')', L, 254, 10, 'bold', slate);
+  paragraph(r.summary, L + 228, 212, W - 228, 11.4, 15, ink);
+  label('Recommended quantities', 289);
+  customTable(
+    p,
+    303,
+    ['Item', 'Units', 'Price', 'Unit cost', r.profit ? 'Unit profit' : 'Max units', 'Total'],
+    r.items.map((v) => [
+      v.name,
+      v.quantity,
+      r.money(v.price),
+      r.money(v.cost),
+      r.profit ? r.money(v.coeff) : v.max,
+      r.money(v.impact),
+    ]),
+    [0.29, 0.08, 0.14, 0.14, 0.15, 0.2]
+  );
+  const y = 303 + 27 * (r.items.length + 1) + 30;
+  label('Output against each maximum', y);
+  r.items.forEach((v, i) => {
+    const a = y + 23 + 19 * i;
+    text(v.name, L, a, 9.5);
+    bar(L + 220, a - 7, W - 296, v.quantity / v.max, flare);
+    end(v.quantity + ' / ' + v.max, R, a, 10, 'bold');
+  });
+  paragraph(r.comparison, L, y + 32 + 19 * r.items.length, W, 10, 13);
+  rect(L, h - 203, W, 83, '#fff1eb');
+  rect(L, h - 203, 3, 83, flare);
+  label('Recommendation', h - 182, L + 14);
+  paragraph(r.next, L + 14, h - 164, W - 28, 10.6, 14, ink);
+  text('Mathematical verification passed', L, h - 90, 11, 'bold', green);
+  text(
+    'The independent checker confirmed the original model, quantities, limits and optimum.',
+    L,
+    h - 73,
+    10,
+    'body',
+    slate
+  );
+}
+function customEvidence(p, r) {
+  const { mast, label, text, paragraph, left: L, width: W, h } = p;
+  mast('Inputs & proof', r.selection + '    /    Customer inputs    /    ' + r.info.currency);
+  label('Resource limits   /   actual usage and margin', 193);
+  customTable(
+    p,
+    206,
+    ['Rule', 'Unit', 'Requirement', 'Actual', 'Margin'],
+    r.rules.map((c) => [c.name, c.unit, (c.minimum ? 'Min ' : 'Max ') + c.limit, c.used, c.slack]),
+    [0.28, 0.13, 0.22, 0.19, 0.18]
+  );
+  const y = 206 + 27 * (r.rules.length + 1) + 28;
+  label('Item bounds and resource use per unit', y);
+  const resources = r.rules.filter((c) => !['Minimum output', 'Budget'].includes(c.name));
+  const cols = resources.map(() => 0.52 / resources.length);
+  customTable(
+    p,
+    y + 12,
+    ['Item', 'Min', 'Max', ...resources.map((c) => c.name)],
+    r.items.map((i) => [i.name, i.min, i.max, ...resources.map((c) => c.coeffs[i.id])]),
+    resources.length ? [0.3, 0.09, 0.09, ...cols] : [0.5, 0.25, 0.25]
+  );
+  paragraph(
+    'Margin is the amount above a minimum or unused capacity. Budget limits apply to total variable cost. Each unit contributes one to minimum output.',
+    L,
+    y + 12 + 27 * (r.items.length + 1) + 19,
+    W,
+    10,
+    13
+  );
+  label('Decision certificate   /   SHA-256', h - 166);
+  text(r.receipt, L, h - 148, 10, 'mono', slate);
+  label(r.us ? 'Modeling limitations' : 'Modelling limitations', h - 120);
+  paragraph(r.limitations, L, h - 99, W, 10.8, 14);
 }

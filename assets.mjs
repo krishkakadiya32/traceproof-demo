@@ -7,6 +7,13 @@ export const cache = new URL('./.cache/', import.meta.url);
 export const files = [
   'index.html',
   'demo.html',
+  'decision.html',
+  'professional.html',
+  'business.css',
+  'decision.js',
+  'professional.js',
+  'custom-report.js',
+  'ribbon.svg',
   'brand.css',
   'site.css',
   'site.js',
@@ -70,6 +77,8 @@ export function catalog() {
     map.set('/' + file, { path, size, formats, short, ttl, type: mime[ext], tag: 'W/"' + key + '"' });
   }
   map.set('/', map.get('/index.html'));
+  map.set('/decision', map.get('/decision.html'));
+  map.set('/professional', map.get('/professional.html'));
   map.set('/demo', map.get('/demo.html'));
   map.set('/demo/', map.get('/demo.html'));
   return map;
