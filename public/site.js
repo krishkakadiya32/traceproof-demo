@@ -1,3 +1,4 @@
+import { openReport } from './reports.js';
 import { terrain } from './terrain.js';
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage'),
@@ -128,7 +129,17 @@ async function calculate() {
       );
     }
     panel.querySelector('.proof').textContent =
-      '✓  Proof verified · ' + r.file.summary.resources[1].used + ' of 35 finishing hours used';
+      '✓  Proof verified · ' +
+      r.file.summary.resources[1].used +
+      ' of ' +
+      r.file.model.constraints[1].limit +
+      ' finishing hours used';
+    const report = document.createElement('button');
+    report.className = 'text-link';
+    report.id = 'live-report';
+    report.textContent = 'Preview report ↗';
+    report.onclick = () => openReport({ market: 'us', limit, current: r });
+    panel.append(report);
   } catch (error) {
     if (request === current) {
       panel.textContent = 'Calculation unavailable. ';
@@ -154,6 +165,7 @@ linksForPlan();
 input.oninput = () => {
   current?.abort();
   current = null;
+  $('#live-report')?.remove();
   linksForPlan();
   panel.style.opacity = '.5';
   clearTimeout(timer);
