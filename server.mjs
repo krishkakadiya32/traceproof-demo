@@ -73,7 +73,10 @@ export function createService({
         const path = req.url.split('?')[0];
         if (req.method === 'GET' || req.method === 'HEAD') {
           if (path === '/availability')
-            return reply(res, 200, { trial: Boolean(ledger), contact: contact.publicInfo });
+            return reply(res, 200, {
+              trial: ledger?.ready ? await ledger.ready() : Boolean(ledger),
+              contact: contact.publicInfo,
+            });
           if (path === '/health') return reply(res, 200, { status: 'ok' });
           const asset = assets.get(path);
           if (asset) return await serve(req, res, asset);

@@ -4,7 +4,7 @@ A Node.js 24 website for US and UK businesses with free guided decisions, a cust
 
 ## Run locally
 
-Use Node.js 24.19.0 and its bundled npm. The server needs no third-party Node packages or API keys. All fonts, artwork, video, captions and browser modules are local.
+Use Node.js 24.19.0 and its bundled npm. The server uses the pinned open-source pg driver for PostgreSQL. The guided examples require no account or API key. All fonts, artwork, video, captions and browser modules are local.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -52,7 +52,7 @@ Files are generated in the browser. The browser verifies sample receipts by dige
 
 ## Hosting configuration for review
 
-[render.yaml](render.yaml) defines a single free Node web service on branch `main`. It sets `DEMO_BIND=0.0.0.0` and honors Render's injected `PORT`. The health endpoint is `GET /health`. Node 24.19.0 is pinned in the Blueprint and [.node-version](.node-version). The guided examples work without external services. Hosted custom calculations require separately approved durable storage.
+[render.yaml](render.yaml) defines a single free Node web service on branch `main`. It sets `DEMO_BIND=0.0.0.0` and honors Render's injected `PORT`. The health endpoint is `GET /health`. Node 24.19.0 is pinned in the Blueprint and [.node-version](.node-version). The guided examples work without external services. Hosted custom calculations use a dedicated PostgreSQL login and a durable trial table. See the [Neon migration and release checklist](OPERATIONS.md#hosted-trials-on-render-and-neon).
 
 Only after separate approval, connect this standalone repository to Render as a Blueprint, confirm that the plan is **Free**, and review the build and start commands before applying. Applying a Blueprint can create a publicly accessible service. `autoDeployTrigger: "off"` disables automatic code deployments. Keep Blueprint syncing and future releases under operator control. Use a verified invitation for each customer.
 
@@ -65,6 +65,7 @@ For a manual web-service configuration use the same settings as the Blueprint.
 | Start | `node --max-old-space-size=160 server.mjs` |
 | Health check | `/health` |
 | Environment | `NODE_VERSION=24.19.0`, `NODE_ENV=production`, `DEMO_BIND=0.0.0.0` |
+| Hosted trial secret | `DATABASE_URL` using the restricted `tp_trial_api` login |
 | Automatic code deployment | Off |
 
 After an approved launch, confirm that health returns HTTP 200, open both demonstrations, replay both proofs, seek in the film, and download both brochures, compare the report with its Excel totals and check the JSON certificate against its inputs. If anything disagrees, stop demonstrations and restore the last verified revision. Keep the current usage ledger across rollbacks.

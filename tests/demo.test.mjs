@@ -109,7 +109,7 @@ test('one worker and five queued selections, with a bounded request budget', asy
 });
 
 async function service(t) {
-  const server = createService();
+  const server = createService({ env: {} });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(
