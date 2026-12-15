@@ -4,7 +4,7 @@ A self-contained Node.js 24 website for two illustrative decisions. The homepage
 
 ## Run locally
 
-Use Node.js 24.19.0 and its bundled npm. There are no third-party runtime packages or required API keys. All fonts, artwork, video, captions and browser modules are local.
+Use Node.js 24.19.0 and its bundled npm. The server needs no third-party Node packages or API keys. All fonts, artwork, video, captions and browser modules are local.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -33,6 +33,17 @@ The proof covers the supplied rules, amounts and objectives. A business must con
 
 Use **Watch film** for the [90-second film](public/TRACEPROOF.mp4) with [English captions](public/film.vtt) and an on-screen transcript. The two linked print editions are [US Letter](public/brochure-US.pdf) and [UK A4](public/brochure-UK.pdf).
 
+## Reports and downloads
+
+Choose **Preview report** on a calculated plan, comparison, proof, or the homepage calculator. The inputs dialog also links to the same preview. Use the arrow buttons to review every page and the zoom button to read details. Use a secure browser context (HTTPS or the local loopback address) for the SHA-256 check.
+
+- **Download PDF** saves a dated US Letter or UK A4 report. It covers the recommended quantities, unit economics, constraints, proof and model limits. The chart compares a changed setting with its starting plan. At the starting setting it shows each item's share of the total.
+- **Excel workbook** saves Decision tables and Business data as two linked worksheets. Quantities, unit rates and resource use feed formulas with cached values. Editing the workbook changes the arithmetic only. Return to the demo to calculate and verify another plan.
+- **Advanced Technical Downloads** contains the unmodified decision certificate and original inputs. The PDF and workbook include the SHA-256 digest of the exact compact decision JSON. The existing checker accepts the parsed decision and inputs as separate arguments.
+- **Private pilot** saves a three-page PDF with the local checklist followed by a verified example for the chosen market. Its Excel and technical downloads cover that example only. Checklist choices never enter a calculation request.
+
+Files are generated in the browser. Before preparation, the browser compares each decision file with its receipt and requests a fresh replay for each distinct plan. A failed check leaves downloads unavailable. Wait briefly and retry if the service is busy. The preview and PDF share one set of vector layout instructions. Both document libraries load on demand from local assets.
+
 ## Approved hosting configuration
 
 [render.yaml](render.yaml) defines a single free Node web service on branch `main`. It sets `DEMO_BIND=0.0.0.0` and honors Render's injected `PORT`. The health endpoint is `GET /health`. Node 24.19.0 is pinned in the Blueprint and [.node-version](.node-version). No disk, database, scheduled job, external AI, analytics or billing integration is required.
@@ -50,7 +61,7 @@ For a manual web-service configuration use the same settings as the Blueprint.
 | Environment | `NODE_VERSION=24.19.0`, `NODE_ENV=production`, `DEMO_BIND=0.0.0.0` |
 | Automatic code deployment | Off |
 
-After an approved launch, confirm that health returns HTTP 200, open both demonstrations, replay both proofs, seek in the film, and download both brochures. If anything disagrees, stop demonstrations and restore the last verified revision. There is no stored customer data to migrate.
+After an approved launch, confirm that health returns HTTP 200, open both demonstrations, replay both proofs, seek in the film, and download both brochures, compare the report with its Excel totals and check the JSON certificate against its inputs. If anything disagrees, stop demonstrations and restore the last verified revision. There is no stored customer data to migrate.
 
 Render's [free instance limitations](https://render.com/docs/free) include idle spin-down after 15 minutes, a possible wake-up delay of about one minute, and shared usage allowances. Open the homepage ahead of a meeting and check available bandwidth before sharing the video. Keep this edition for demonstration use. See the [web service port requirements](https://render.com/docs/web-services), [Blueprint specification](https://render.com/docs/blueprint-spec) and [Node version settings](https://render.com/docs/node-version).
 
@@ -61,5 +72,7 @@ Render's [free instance limitations](https://render.com/docs/free) include idle 
 - A single worker uses a 64 MiB old-generation heap limit. Up to five more jobs can wait. A 4.5-second deadline includes waiting time. The shared budget allows a burst of 16 requests and replenishes five per second. When busy, pause briefly and retry. The limits suit a small demonstration audience.
 - The worker solves each setting on first use and caches at most 44 verified results in memory. The receipt identifies the exact evidence file by SHA-256. Each recheck runs the mathematical verifier against independently reconstructed sample inputs. The changed-total option modifies a copy before verification. A receipt alone proves no mathematical claim.
 - The test suite independently enumerates feasible whole-number choices, checks the secondary UK goal, tests proof acceptance and rejection, and verifies request constraints, queue limits, receipt reuse across worker restarts, public files and media ranges.
+- Report tests generate a PDF and workbook for every supported selection, compare the saved values against the calculator and exercise rejection of stale or altered evidence.
 - The build generates Brotli and gzip versions of text assets. Media supports byte-range requests. Video downloads start on demand. The guided 3D scene loads separately from the homepage. Reduced-motion settings and still-image fallbacks are supported.
 - The browser bundles include [Three.js](licenses/Three.txt), [Inter](licenses/Inter.txt) and [IBM Plex Mono](licenses/IBM-Plex.txt).
+- Local exports use [pdf-lib 1.17.1](licenses/pdf-lib.txt) and [fflate 0.8.2](licenses/fflate.txt). Their browser modules under `public/vendor` come from `pdf-lib/dist/pdf-lib.esm.min.js` and `fflate/esm/browser.js`.

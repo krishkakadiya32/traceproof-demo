@@ -1,3 +1,5 @@
+import { settings, calculate } from './markets.js';
+import { openReport } from './reports.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const page = $('#page'),
@@ -5,42 +7,6 @@ const page = $('#page'),
   film = $('#theatre'),
   notes = $('#notes'),
   video = $('video');
-const settings = {
-  us: {
-    region: 'USA',
-    name: 'US manufacturing',
-    locale: 'en-US',
-    currency: 'USD',
-    base: 60,
-    from: 48,
-    to: 72,
-    presets: [60, 64, 68],
-    unit: 'cutting hours',
-    title: 'Cutting hours',
-    first: 'Small shelves',
-    second: 'Large shelves',
-    metric: 'Weekly contribution',
-    label: 'Workshop line',
-    verb: 'Make',
-  },
-  uk: {
-    region: 'UK',
-    name: 'UK distribution',
-    locale: 'en-GB',
-    currency: 'GBP',
-    base: 35,
-    from: 30,
-    to: 48,
-    presets: [35, 36, 40],
-    unit: 'cases',
-    title: 'Cases to dispatch',
-    first: 'Standard crates',
-    second: 'Large crates',
-    metric: 'Weekly packing cost',
-    label: 'Dispatch line',
-    verb: 'Pack',
-  },
-};
 const steps = ['plan', 'compare', 'proof'];
 let market = 'us',
   mode = '',
@@ -65,14 +31,6 @@ const heading = ['The plan', 'What if?', 'Check proof'];
 const nextArrow = '<span aria-hidden="true">→</span>';
 const jump = (step, label, cls = 'primary') =>
   '<a class="' + cls + '" href="#' + market + '/' + step + '">' + label + ' ' + nextArrow + '</a>';
-const save = (name, s, type) => {
-  const a = document.createElement('a'),
-    url = URL.createObjectURL(new Blob([s], { type }));
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
 function showNote(title, body) {
   $('#noteTitle').textContent = title;
   $('#noteBody').innerHTML = body;
@@ -175,17 +133,6 @@ function showFilm() {
 }
 $('#afterfilm').onclick = () => film.close();
 
-async function calculate(task, body, signal) {
-  const r = await fetch('/' + task, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-  });
-  const data = await r.json();
-  if (!r.ok || data.error) throw Error(data.error || 'Please try again.');
-  return data;
-}
 function shell() {
   const step = steps.indexOf(mode);
   return (
@@ -311,8 +258,6 @@ function resources(r) {
 function plain(r) {
   const remaining = +r.file.summary.resources[1].slack;
   if (market === 'uk') {
-    if (limit === 35)
-      return 'Four standard and nine large crates also cost £218.75, but take 30 hours. This mix requires 25.';
     return (
       'The lowest-cost mix handles ' +
       r.file.summary.resources[0].used +
@@ -323,7 +268,11 @@ function plain(r) {
   }
   const used = r.file.summary.resources;
   if (+used[1].slack === 0)
-    return 'All 35 finishing hours are used. More cutting time alone cannot improve this plan.';
+    return (
+      'All ' +
+      r.file.model.constraints[1].limit +
+      ' finishing hours are used. More cutting time alone cannot improve this plan.'
+    );
   return (
     'This mix leaves ' +
     used[0].slack +
@@ -354,6 +303,7 @@ function comparison(r) {
 function result() {
   const r = current;
   if (mode === 'proof') {
+    $('.prooflinks [data-action=report]').disabled = false;
     const s = r.file.summary;
     $('#answer').innerHTML =
       '<div class="eyebrow">Mathematical evidence</div><h2>Can this plan be improved?</h2><div class="checks">' +
@@ -383,7 +333,7 @@ function result() {
     plain(r) +
     '</p><div class="foot">' +
     (mode === 'plan' ? jump('compare', 'Compare a change') : jump('proof', 'Check the proof')) +
-    '<button class="quiet" data-action="save">Save evidence ↓</button></div>';
+    '<button class="quiet" data-action="report">Preview report ↗</button></div>';
 }
 function errorPanel(msg) {
   const a = $('#answer');
@@ -398,6 +348,8 @@ function solve(wait = 0) {
   request?.abort();
   request = new AbortController();
   current = null;
+  const report = $('.prooflinks [data-action=report]');
+  if (report) report.disabled = true;
   const answer = $('#answer');
   answer.innerHTML = '<p class="pending" role="status">Checking the sample plan…</p>';
   const chosen = limit,
@@ -447,7 +399,7 @@ function guide() {
         'A separate checker reads the evidence and tests the decision against the example. It cannot confirm real demand, costs or future outcomes.',
         false
       ) +
-      '<div class="prooflinks"><button data-action="save">Save decision file ↓</button><button data-action="inputs">Save original inputs ↓</button><a href="#' +
+      '<div class="prooflinks"><button data-action="report" disabled>Preview report &amp; exports ↗</button><a href="#' +
       (us ? 'uk' : 'us') +
       '/plan">Try ' +
       (us ? 'UK distribution' : 'US manufacturing') +
@@ -501,16 +453,16 @@ async function recheck(alter) {
 }
 function assumptions() {
   const us = market === 'us';
-  const title = us ? 'US manufacturing' : 'UK distribution';
-  const rows = us
-    ? [
-        ['Small shelf', '$18.75', '2 h', '1 h', '24'],
-        ['Large shelf', '$27.50', '3 h', '2 h', '18'],
-      ]
-    : [
-        ['Standard crate', '£12.50', '2', '3 h', '16'],
-        ['Large crate', '£18.75', '3', '2 h', '14'],
-      ];
+  if (!current)
+    return showNote(info().name, '<p>Wait for the calculation to finish, then reopen the inputs.</p>');
+  const { variables, constraints } = current.file.model;
+  const rows = variables.map((v) => [
+    v.name,
+    money(v.coeff),
+    ...constraints.slice(0, 2).map((c) => c.coeffs[v.id] + (c.unit === 'hours' ? ' h' : '')),
+    v.max,
+  ]);
+  const title = info().name;
   const cols = us
     ? ['Item', 'Contribution', 'Cutting', 'Finishing', 'Max']
     : ['Item', 'Cost', 'Cases', 'Handling', 'Max'];
@@ -524,11 +476,17 @@ function assumptions() {
       (us
         ? 'Use up to ' +
           limit +
-          ' cutting hours and 35 finishing hours. Make at least five large shelves. Maximize sales less variable costs. Fixed costs and demand beyond the example are excluded.'
+          ' cutting hours and ' +
+          constraints[1].limit +
+          ' finishing hours. Make at least ' +
+          constraints[2].limit +
+          ' large shelves. Maximize sales less variable costs. Fixed costs and demand beyond the example are excluded.'
         : 'Pack at least ' +
           limit +
-          ' cases in up to 38 handling hours. Minimise cost, then minimise handling time among equally priced mixes. Transit times and other charges are outside the example.') +
-      '</p><p>The proof covers this model only. No customer data is used.</p>'
+          ' cases in up to ' +
+          constraints[1].limit +
+          ' handling hours. Minimise cost, then minimise handling time among equally priced mixes. Transit times and other charges are outside the example.') +
+      '</p><p>The proof covers this model only. No customer data is used.</p><button class="solid" data-action="report">Preview report &amp; get Excel ↗</button>'
   );
 }
 
@@ -545,26 +503,6 @@ const tasks = () => [
   'Keep names and personal records out of the example.',
   'Agree who may access the working files and when to delete them.',
 ];
-function pilotText() {
-  return [
-    'TRACEPROOF   /   PRIVATE PILOT PREPARATION',
-    info().name + ' · ' + info().currency,
-    goals()[onboarding.goal],
-    '',
-    'Before the review',
-    ...tasks().map((s, i) => (onboarding.ticks.has(i) ? '[x] ' : '[ ] ') + s),
-    '',
-    'During the review',
-    '1. Choose one week and document which rules apply.',
-    '2. Compare a de-identified example with your current method. Check each amount.',
-    '3. Have a second person compare the original inputs and replay the proof.',
-    '4. Stop on any unexplained difference or missing rule.',
-    '',
-    'Next step',
-    'Agree the scope, responsibilities and data handling with your pilot lead before sharing any figures.',
-    'This is a preparation brief. No invitation, booking or purchase has been made.',
-  ].join('\n');
-}
 function pilot() {
   const { step, goal, ticks } = onboarding;
   const us = market === 'us';
@@ -625,7 +563,7 @@ function pilot() {
     '<div class="foot"><button data-action="' +
     (step === 2 ? 'brief' : 'forward') +
     '" class="primary">' +
-    (step === 2 ? 'Download brief ↓' : 'Continue →') +
+    (step === 2 ? 'Preview PDF brief ↗' : 'Continue →') +
     '</button>' +
     (step ? '<button data-action="previous">Back</button>' : '') +
     '</div></section></div><footer><button data-action="reset">Reset choices</button><a href="#' +
@@ -758,22 +696,8 @@ document.addEventListener('click', (e) => {
     case 'retry':
       solve();
       break;
-    case 'save':
-    case 'inputs':
-      if (current) {
-        const data = b.dataset.action === 'inputs' ? current.file.model : current.file;
-        save(
-          'TRACEPROOF-' +
-            market +
-            '-' +
-            limit +
-            '-' +
-            (b.dataset.action === 'inputs' ? 'inputs' : 'decision') +
-            '.json',
-          JSON.stringify(data, null, 2),
-          'application/json'
-        );
-      } else showNote('No evidence yet', '<p>Wait for a checked result before saving the evidence.</p>');
+    case 'report':
+      if (current) openReport({ market, limit, current, base });
       break;
     case 'reset':
       reset();
@@ -787,7 +711,13 @@ document.addEventListener('click', (e) => {
       focusPage();
       break;
     case 'brief':
-      save('TRACEPROOF-' + market + '-pilot.txt', pilotText(), 'text/plain;charset=utf-8');
+      openReport({
+        market,
+        pilot: {
+          goal: goals()[onboarding.goal],
+          tasks: tasks().map((text, i) => ({ text, done: onboarding.ticks.has(i) })),
+        },
+      });
       break;
   }
 });
