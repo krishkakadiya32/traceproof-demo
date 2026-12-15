@@ -150,6 +150,7 @@ nav a[aria-current]::before {
   overflow: hidden;
   background: radial-gradient(ellipse at 76% 48%, #2b292a 0%, #0c0d10 35%, #07080a 74%);
 }
+#stage.loading:not(.rendered),
 #stage.still {
   background: #07080a url('/terrain.webp') center / 100% 100% no-repeat;
 }
@@ -1043,5 +1044,88 @@ footer > span {
   .film-bar a,
   .film-bar button {
     padding: 7px 0;
+  }
+}
+#create {
+  padding: clamp(72px, 9vw, 168px) var(--pad);
+  border-top: 1px solid var(--hair);
+  background:
+    linear-gradient(90deg, #0c0e12 25%, transparent),
+    url(/ribbon.svg) right center/60% auto no-repeat,
+    #0c0e12;
+}
+#create .label,
+#create h2 span,
+#create .saleslinks a:hover {
+  color: #ff895c;
+}
+#create h2 {
+  margin: 28px 0;
+}
+#create p {
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.5;
+  max-width: 420px;
+  color: #d4d6da;
+}
+#create .saleslinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 28px;
+  font-size: 14px;
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  #links {
+    gap: 18px;
+    font-size: 13px;
+  }
+  header {
+    padding: 0 2vw;
+  }
+  .brand {
+    font-size: 18px;
+  }
+}
+@media (max-width: 750px) {
+  #create {
+    background-size:
+      auto,
+      90% auto,
+      auto;
+    background-position:
+      center,
+      right top,
+      center;
+  }
+  #create h2 {
+    font-size: clamp(35px, 8vw, 55px);
+  }
+  #create .actions {
+    flex-wrap: wrap;
+  }
+  #create .label {
+    font-size: 11px;
+  }
+  #create p {
+    text-shadow: 0 2px 6px black;
+  }
+}
+
+.skip:not(:focus) {
+  clip-path: inset(100%);
+}
+@media (max-width: 374px) {
+  .actions .pill {
+    font-size: 10px;
+  }
+  .actions .arr {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  #create .actions .pill {
+    flex: 1 1 100%;
+    font-size: 14px;
   }
 }

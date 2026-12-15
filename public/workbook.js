@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from './vendor/fflate.js';
 
-// The demo has two fixed whole-item models. Write only the OOXML parts used by
+// Write only the OOXML parts used by
 // these tables. Text stays inline, formulas come exclusively from this module.
 const xml = (s) =>
   String(s)
@@ -48,6 +48,7 @@ function styles(symbol) {
     section: [3, 3],
     header: [2, 6],
     number: [0, 4, 1],
+    decimal: [0, 4, 2],
     amount: [0, 4, 164],
     input: [4, 4, 1],
     rate: [4, 4, 164],
@@ -108,9 +109,16 @@ function sheet(report, keys, title) {
   const gap = () => row([], 9);
   line('TRACEPROOF     /     ' + info.name.toUpperCase() + '     /     ' + info.currency, 'mast', 24);
   line(title, 'title', 34);
-  line(dated + '     /     Illustrative weekly data     /     ' + report.selection, 'note');
+  line(
+    dated +
+      (report.custom
+        ? '     /     Your business data     /     '
+        : '     /     Illustrative weekly data     /     ') +
+      report.selection,
+    'note'
+  );
   function end(bars = '') {
-    const widths = [28, 17, 17, 17, 17, 19];
+    const widths = report.custom ? [29, 16, 19, 21, 19, 19] : [28, 17, 17, 17, 17, 19];
     return `<worksheet xmlns="${main}">
       <sheetPr><tabColor rgb="${bars ? 'FFFF682F' : 'FF313943'}"/><pageSetUpPr fitToPage="1"/></sheetPr>
       <dimension ref="A1:F${rows.length}"/>
@@ -272,10 +280,118 @@ export function workbook(r) {
       ['styles', 'styles.xml'],
     ]),
     'xl/styles.xml': style.content,
-    'xl/worksheets/sheet1.xml': decisions(r, style.keys),
-    'xl/worksheets/sheet2.xml': inputs(r, style.keys),
+    'xl/worksheets/sheet1.xml': (r.custom ? businessDecisions : decisions)(r, style.keys),
+    'xl/worksheets/sheet2.xml': (r.custom ? businessInputs : inputs)(r, style.keys),
   };
   return zipSync(
     Object.fromEntries(Object.entries(parts).map(([file, body]) => [file, strToU8(prefix + body)]))
   );
+}
+
+function businessInputs(r, keys) {
+  const { row, line, head, gap, end } = sheet(r, keys, 'Business data');
+  line('01    /    Unit economics and quantity bounds', 'section');
+  head('Item', 'Selling price', 'Variable cost', 'Minimum', 'Maximum', 'Unit value');
+  r.items.forEach((v, j) => {
+    const n = j + 6;
+    row(
+      [
+        [v.name, 'label'],
+        [v.price, 'rate'],
+        [v.cost, 'rate'],
+        [v.min, 'input'],
+        [v.max, 'input'],
+        [v.coeff, 'amount', r.profit ? `ROUND(B${n}-C${n},2)` : `C${n}`],
+      ],
+      34
+    );
+  });
+  gap();
+  line('02    /    Usage per unit and limits', 'section');
+  head('Rule', ...[0, 1, 2, 3].map((i) => (i < r.items.length ? 'Item ' + (i + 1) : '')), 'Limit');
+  r.rules.forEach((c) =>
+    row(
+      [
+        [c.name, 'label'],
+        ...[0, 1, 2, 3].map((i) =>
+          i >= r.items.length
+            ? ['']
+            : c.name === 'Budget'
+              ? [r.items[i].cost, 'link', 'C' + (i + 6)]
+              : [c.coeffs[r.items[i].id], 'decimal']
+        ),
+        [c.limit, 'decimal'],
+      ],
+      30
+    )
+  );
+  line(
+    'Item numbers follow the order above. Minimum output is a lower bound. Other rules are upper bounds.',
+    'note',
+    32
+  );
+  gap();
+  line('03    /    Scope of the proof', 'section');
+  line(r.limitations, 'note', 42);
+  line('Verified original decision certificate   /   SHA-256', 'checked');
+  line(r.receipt);
+  return end();
+}
+function businessDecisions(r, keys) {
+  const { row, line, head, gap, end } = sheet(r, keys, 'Decision tables');
+  const count = r.items.length,
+    last = 5 + count;
+  line('01    /    ' + r.info.metric + ' in ' + r.info.currency, 'section');
+  head('Item', 'Quantity', 'Unit value', 'Total', 'Maximum', 'Capacity used');
+  r.items.forEach((v, i) => {
+    const n = i + 6;
+    row(
+      [
+        [v.name, 'label'],
+        [v.quantity, 'input'],
+        [v.coeff, 'link', `'Business data'!F${n}`],
+        [v.impact, 'amount', `ROUND(B${n}*C${n},2)`],
+        [v.max, 'value', `'Business data'!E${n}`],
+        [v.quantity / v.max, 'ratio', `IF(E${n}=0,0,B${n}/E${n})`],
+      ],
+      32
+    );
+  });
+  row([
+    ['Total', 'strong'],
+    ['', 'strong'],
+    ['', 'strong'],
+    [r.amount, 'total', `SUM(D6:D${last})`],
+    ['', 'strong'],
+    ['', 'strong'],
+  ]);
+  line(r.comparison, 'note', 34);
+  line('02    /    Resource checks', 'section');
+  head('Rule', 'Unit', 'Direction', 'Limit', 'Actual', 'Margin');
+  r.rules.forEach((c, i) => {
+    const src = last + 4 + i,
+      n = last + 5 + i;
+    const terms = r.items.map((v, j) => `B${6 + j}*'Business data'!${columns[j + 1]}${src}`);
+    row(
+      [
+        [c.name, 'label'],
+        [c.unit],
+        [c.minimum ? 'At least' : 'Up to'],
+        [c.limit, 'decimal', `'Business data'!F${src}`],
+        [c.used, 'decimal', `ROUND(${terms.join('+')},2)`],
+        [c.slack, 'decimal', c.minimum ? `ROUND(E${n}-D${n},2)` : `ROUND(D${n}-E${n},2)`],
+      ],
+      30
+    );
+  });
+  gap();
+  line('03    /    Recommendation at export', 'section');
+  line(r.summary, 'note', 35);
+  line(r.next, 'note', 42);
+  line(
+    'Proof verified at export. Editing the values recalculates arithmetic only. Run a new plan to optimise and verify changes.',
+    'checked',
+    38
+  );
+  return end('F6:F' + last);
 }

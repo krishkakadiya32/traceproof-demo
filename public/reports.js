@@ -29,7 +29,7 @@ export function openReport(options) {
       <div class="pub-side">
         <div class="pub-meta"></div>
         <h2 id="report-title">${options.pilot ? 'Private pilot brief' : 'Decision report'}</h2>
-        <div role="status" class="pub-status">Checking the sample plan and its proof…</div>
+        <div role="status" class="pub-status">Checking the plan and its proof…</div>
         <button class="pub-retry" hidden>Try again ↗</button>
         <div class="pub-files" hidden>
           <p class="pub-summary"></p>
@@ -39,9 +39,10 @@ export function openReport(options) {
           <div class="pub-caption">Business data and decision tables · XLSX</div>
           <details>
             <summary>Advanced Technical Downloads</summary>
-            <p>Check the original sample decision against its inputs. The certificate includes the mathematical proof.</p>
+            <p>Check the original decision against its inputs. The certificate includes the mathematical proof.</p>
             <a data-file="decision">Decision certificate · JSON ↓</a>
             <a data-file="inputs">Original inputs · JSON ↓</a>
+            <a data-file="bundle" hidden>Reopen later · Replay bundle · JSON ↓</a>
           </details>
         </div>
       </div>
@@ -101,14 +102,16 @@ export function openReport(options) {
 
   async function load() {
     retry.hidden = true;
-    status.textContent = 'Checking the sample plan and its proof…';
+    status.textContent = 'Checking the plan and its proof…';
     if (!globalThis.crypto?.subtle) {
       status.textContent = 'Open the demo over HTTPS or on localhost so your browser can verify this report.';
       return;
     }
     try {
       const [r, { publication, preview }, { workbook }] = await Promise.all([
-        snapshot(options, request.signal),
+        options.custom
+          ? import('./custom-report.js').then((m) => m.checkedReport(options))
+          : snapshot(options, request.signal),
         import('./publication.js'),
         import('./workbook.js'),
       ]);
@@ -126,8 +129,16 @@ export function openReport(options) {
       download('xlsx', r.name + '-business-data', book, 'xlsx');
       download('decision', r.name + '-decision', JSON.stringify(r.file), 'json');
       download('inputs', r.name + '-inputs', JSON.stringify(r.file.model), 'json');
+      if (r.custom) {
+        download('bundle', r.name + '-replay', JSON.stringify(options.evidence), 'json');
+        get('[data-file=bundle]').hidden = false;
+        get('details p').textContent =
+          'The certificate and original inputs support independent verification. Save the replay bundle to reopen this plan with your invitation. These files include business data.';
+      }
       get('.pub-files').hidden = false;
-      status.textContent = '✓  Proof verified · Illustrative data';
+      status.textContent = r.custom
+        ? '✓  Proof verified · Your business data'
+        : '✓  Proof verified · Illustrative data';
       status.classList.add('pub-ok');
     } catch {
       if (!dialog.open) return;

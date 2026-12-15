@@ -27,6 +27,10 @@ try {
   stage.classList.add('still');
   $('.scene-tools').hidden = true;
 }
+// Use the local poster if the first WebGL frame is slow.
+setTimeout(() => {
+  if (!stage.classList.contains('rendered')) stage.classList.add('loading');
+}, 900);
 motion.onclick = () => {
   pause(!paused);
   try {
@@ -57,7 +61,7 @@ document.addEventListener('keydown', (e) => {
     menu.focus();
   }
 });
-const chapters = [...links.children].map((a) => $(a.hash));
+const chapters = [...links.children].filter((a) => a.hash).map((a) => $(a.hash));
 const articles = [...document.querySelectorAll('article')];
 function scroll() {
   $('header').classList.toggle('scrolled', scrollY > 30);
