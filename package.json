@@ -4,10 +4,17 @@
   "private": true,
   "type": "module",
   "description": "TRACEPROOF cinematic US and UK guided demonstrations",
-  "engines": { "node": ">=24.19.0 <25" },
+  "engines": {
+    "node": ">=24.19.0 <25"
+  },
   "scripts": {
+    "db:check": "node demo/check-db.mjs",
+    "test:postgres": "node qa/postgres.mjs",
     "build": "node build.mjs",
     "start": "node --max-old-space-size=160 server.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
   }
 }

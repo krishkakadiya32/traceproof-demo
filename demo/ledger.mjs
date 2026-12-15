@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
+import { postgresTransport } from './postgres.mjs';
 import { error } from './request.mjs';
 
 export const total = 5;
@@ -69,8 +70,8 @@ export function secureUrl(text) {
 export function remoteLedger(url, key, send = fetch) {
   const endpoint = secureUrl(url);
   if (!endpoint || !key || key.length < 24) throw offline();
-  async function rpc(token, expected = null) {
-    try {
+  return checkedLedger({
+    async rpc(token, expected) {
       const res = await send(endpoint, {
         method: 'POST',
         redirect: 'error',
@@ -79,7 +80,20 @@ export function remoteLedger(url, key, send = fetch) {
         body: JSON.stringify({ token_hash: token, expected_used: expected }),
       });
       if (!res.ok) throw offline();
-      const data = await res.json();
+      return res.json();
+    },
+  });
+}
+
+function checkedLedger({ rpc, ready, close }) {
+  async function request(token, expected) {
+    try {
+      if (
+        !hex.test(token) ||
+        (expected !== null && (!Number.isInteger(expected) || expected < 0 || expected >= total))
+      )
+        throw offline();
+      const data = await rpc(token, expected);
       if (data === null) return null;
       if (
         typeof data.seal !== 'string' ||
@@ -95,12 +109,16 @@ export function remoteLedger(url, key, send = fetch) {
       throw offline();
     }
   }
-  return { lookup: (token) => rpc(token), charge: rpc };
+  return { lookup: (token) => request(token, null), charge: request, ready, close };
 }
 
 export function configuredLedger(env) {
   try {
-    if (env.TRIAL_RPC_URL || env.TRIAL_RPC_TOKEN) return remoteLedger(env.TRIAL_RPC_URL, env.TRIAL_RPC_TOKEN);
+    const rpc = env.TRIAL_RPC_URL || env.TRIAL_RPC_TOKEN;
+    // Refuse ambiguous settings instead of resetting an account on a different ledger.
+    if ([env.DATABASE_URL, rpc, env.TRIAL_DB].filter(Boolean).length > 1) return null;
+    if (env.DATABASE_URL) return checkedLedger(postgresTransport(env.DATABASE_URL));
+    if (rpc) return remoteLedger(env.TRIAL_RPC_URL, env.TRIAL_RPC_TOKEN);
     if (env.TRIAL_DB && !env.RENDER && env.NODE_ENV !== 'production' && env.DEMO_BIND !== '0.0.0.0')
       return sqliteLedger(env.TRIAL_DB);
   } catch {}

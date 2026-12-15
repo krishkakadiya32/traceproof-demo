@@ -15,3 +15,7 @@ services:
         value: "24.19.0"
       - key: DEMO_BIND
         value: "0.0.0.0"
+      # Enter only the restricted tp_trial_api URL in Render's secret settings.
+      # Existing Blueprint services retain their separately configured value.
+      - key: DATABASE_URL
+        sync: false
