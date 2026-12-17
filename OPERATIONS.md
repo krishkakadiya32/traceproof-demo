@@ -96,12 +96,14 @@ Delivery is off by default. Do not activate it until the organization confirms t
 | Private environment setting | Purpose |
 | --- | --- |
 | `ENQUIRY_URL` | Company-controlled HTTPS webhook, without credentials, query parameters or redirects |
-| `ENQUIRY_TOKEN` | Private bearer secret of at least 24 characters |
+| `ENQUIRY_TOKEN` | Raw private bearer credential, at least 24 characters, with no spaces or Bearer prefix. For the reference receiver use 32 random bytes encoded as base64url without padding. |
 | `ENQUIRY_RECIPIENT` | Public recipient name shown before consent |
-| `ENQUIRY_PRIVACY_URL` | Published HTTPS privacy notice with contact and retention details |
+| `ENQUIRY_PRIVACY_URL` | Published HTTPS privacy notice with contact and retention details, separate from the private webhook |
 | `ENQUIRY_VERIFIED` | Set to `1` only after verifying the preceding settings and receiving approval to activate |
 
-The form sends `type` (sales or pilot), `email`, `company`, `market`, `interest` and affirmative `consent`. The webhook must deduplicate by `Idempotency-Key` and return HTTP 2xx plus `{"accepted":true}` after accepting the enquiry. Redirects, timeouts and missing acknowledgements do not show success. No automated booking occurs. Removing the activation flag disables delivery. Do not enable request-body or authorization logging. No real enquiry has been submitted during development.
+The form sends `type` (sales or pilot), `email`, `company`, `market`, `interest` and affirmative `consent`. The webhook must deduplicate by `Idempotency-Key` and return HTTP 2xx plus `{"accepted":true}` only after durable acceptance. It should acknowledge within five seconds. Redirects, timeouts and missing acknowledgements do not show success. No automated booking occurs. Do not enable request-body or authorization logging.
+
+Leave the destination unset during preparation. Never place credentials in the Blueprint or the browser. With approval, test the company receiver privately using synthetic US sales and UK pilot requests. Confirm delivery in the target inbox, duplicate suppression, rejection of an invalid secret and the privacy link. Only then request activation. Confirm that `/availability` exposes just the enabled flag, display name and privacy URL under `contact`. To pause delivery, unset the activation flag in the running configuration. Verify a disabled response and the fallback in both dialogs after the approved configuration change takes effect.
 
 ## Data boundaries
 

@@ -249,6 +249,41 @@ test('hosted mode never falls back to ephemeral files, and remote counter accept
     { status: 503 }
   );
 });
+test('enquiry setup keeps delivery private until the destination and public settings are separate', async (t) => {
+  const env = {
+    ENQUIRY_URL: 'https://inbox.example.invalid/receive',
+    ENQUIRY_RECIPIENT: 'Test recipient',
+    ENQUIRY_PRIVACY_URL: 'https://example.invalid/privacy',
+    ENQUIRY_TOKEN: 'x'.repeat(43),
+    ENQUIRY_VERIFIED: '1',
+  };
+  const disabled = [
+    ...Object.keys(env).map((key) => ({ [key]: '' })),
+    { ENQUIRY_VERIFIED: '0' },
+    { ENQUIRY_URL: 'http://example.invalid/receive' },
+    { ENQUIRY_URL: 'https://example.invalid/receive?key=hidden' },
+    { ENQUIRY_PRIVACY_URL: env.ENQUIRY_URL },
+    { ENQUIRY_PRIVACY_URL: 'https://example.invalid/' + env.ENQUIRY_TOKEN },
+    { ENQUIRY_RECIPIENT: env.ENQUIRY_TOKEN },
+    { ENQUIRY_RECIPIENT: env.ENQUIRY_URL },
+    { ENQUIRY_RECIPIENT: 'Invalid\nname' },
+    { ENQUIRY_TOKEN: ' '.repeat(43) },
+    { ENQUIRY_TOKEN: 'Bearer ' + env.ENQUIRY_TOKEN },
+  ];
+  for (const change of disabled) {
+    const contact = enquiries({ ...env, ...change }, () => assert.fail('Unexpected delivery'));
+    assert.deepEqual(contact.publicInfo, { enabled: false });
+    await assert.rejects(contact.handle({ url: '/enquiry/start' }), { status: 503 });
+  }
+  const { base } = await start(t, { contact: enquiries(env, () => assert.fail('Unexpected delivery')) });
+  const result = await fetch(base + '/availability');
+  assert.deepEqual((await result.json()).contact, {
+    enabled: true,
+    recipient: env.ENQUIRY_RECIPIENT,
+    policy: env.ENQUIRY_PRIVACY_URL,
+  });
+});
+
 test('enquiries require verified configuration, explicit consent, one-use challenges and positive acknowledgement', async (t) => {
   const env = {
     ENQUIRY_URL: 'https://example.invalid/enquiries',
