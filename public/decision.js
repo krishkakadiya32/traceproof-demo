@@ -100,6 +100,13 @@ function restore(data) {
   sync();
 }
 function renderBalance() {
+  if (key) {
+    const note = $('#access-note');
+    const message = used >= 5
+      ? 'All five calculations used. You can still reopen a saved plan or recheck its proof.'
+      : 'Trial unlocked. Keep your invitation to resume on another device.';
+    if (note.textContent !== message) note.textContent = message;
+  }
   $('#balance').textContent = key ? `${5 - used} of 5 remaining` : 'Five calculations';
   $('#segments').replaceChildren(
     ...Array.from({ length: 5 }, (_, i) => {
@@ -146,17 +153,15 @@ async function request(task, body, token = key) {
   return data;
 }
 async function unlock(token) {
-  const status = $('#access-note');
   $('#unlock button').disabled = true;
   try {
     const data = await request('status', {}, token);
     key = token;
     used = Math.max(used, data.used);
     $('#invite').value = '';
-    status.textContent = 'Trial unlocked. Keep your invitation to resume on another device.';
     renderBalance();
   } catch (err) {
-    status.textContent = err.message;
+    $('#access-note').textContent = err.message;
   } finally {
     $('#unlock button').disabled = false;
   }

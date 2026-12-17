@@ -8,18 +8,24 @@ export function enquiries(env, send = fetch, clock = Date.now) {
   const policy = secureUrl(env.ENQUIRY_PRIVACY_URL);
   const recipient = env.ENQUIRY_RECIPIENT;
   const secret = env.ENQUIRY_TOKEN;
+  const text = (v, n) => typeof v === 'string' && v.trim() && v.length <= n && !/[\x00-\x1f\x7f]/.test(v);
+  // Only the verified display name and notice may reach the public availability response.
   const enabled = Boolean(
     env.ENQUIRY_VERIFIED === '1' &&
     url &&
     policy &&
-    recipient?.trim() &&
-    recipient.length <= 100 &&
-    secret?.length >= 24
+    text(recipient, 100) &&
+    typeof secret === 'string' &&
+    secret.length >= 24 &&
+    /^[A-Za-z0-9._~+/-]+=*$/.test(secret) &&
+    policy.href !== url.href &&
+    !recipient.includes(url.href) &&
+    !recipient.includes(secret) &&
+    !policy.href.includes(secret)
   );
   const publicInfo = enabled ? { enabled, recipient, policy: policy.href } : { enabled };
   const challenges = new Map();
   const invalid = () => error(400, 'Check the fields and consent, then reopen the form if it has expired.');
-  const text = (v, n) => typeof v === 'string' && v.trim() && v.length <= n && !/[\x00-\x1f\x7f]/.test(v);
   return {
     publicInfo,
     async handle(req) {
